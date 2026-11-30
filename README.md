@@ -21,6 +21,10 @@ Before testing the robot in a virtual maze, I built a 3D model of it in `src/maz
 - **Front Support Caster (`caster_link`):** A small, free-rolling ball wheel at the front that keeps the robot balanced so it doesn't tip forward while accelerating or stopping.
 - **360° LiDAR Sensor (`lidar_link`):** A spinning laser scanner mounted on top of the body (`8 cm` above the frame) so it has a clear, 360-degree view to spot maze walls in every direction.
 
+<img width="927" height="892" alt="image" src="https://github.com/user-attachments/assets/489fad9c-2727-4e1e-b337-2d6b3ffb1742" />
+image which depicts how the dimensions and physical attributes are painstakingly created for each individual part  
+
+
 ## How to Build & Launch
 
 Prerequisites:
