@@ -33,3 +33,16 @@ To navigate an unknown maze autonomously, the robot operates on a closed-loop RO
                      │
                      ▼
      Differential Drive Kinematics -> New /scan & /odom
+```
+
+## Robot Hardware Model (URDF / Xacro)
+
+The simulated robot is defined modularly in src/maze_robot/urdf/maze_robot.urdf.xacro with calculated box, cylinder, and sphere inertia tensors so it behaves accurately in physics simulations:
+
+Chassis (base_link / base_footprint): 0.30 m × 0.20 m × 0.08 m main body (1.0 kg) offset above ground clearance via base_footprint.
+
+Differential Drive (left_wheel_link, right_wheel_link): Two continuous-joint drive wheels (0.05 m radius, 0.12 m lateral offset) generated via reusable Xacro macros.
+
+Front Caster (caster_link): Low-friction spherical support wheel (0.03 m radius) mounted at the front of the chassis for stability.
+
+LiDAR Mount (lidar_link): Top-mounted cylindrical LiDAR unit (0.035 m radius, 0.04 m height) positioned 0.08 m above base_link for unobstructed 360-degree wall detection.
