@@ -5,44 +5,47 @@
 An autonomous differential-drive mobile robot built in **ROS 2** (`ament_cmake`) designed to map unknown environments in real time and navigate out of a maze without prior floorplans. The project simulates a custom 3D robot chassis equipped with a 360-degree LiDAR sensor and uses ROS 2's navigation pipeline (`slam_toolbox`, AMCL, and Nav2) to turn raw laser scans and wheel odometry into collision-free escape routes.
 
 ## Contents
-- [System Architecture & Navigation Loop](#system-architecture--navigation-loop)
 - [Robot Hardware Model (URDF / Xacro)](#robot-hardware-model-urdf--xacro)
 - [How to Build & Launch](#how-to-build--launch)
 - [Development Roadmap & Reflections](#development-roadmap--reflections)
 
 ---
 
-## System Architecture & Navigation Loop
-
-To navigate an unknown maze autonomously, the robot operates on a closed-loop ROS 2 sensor-to-actuator pipeline:
-
-```text
-  /scan (360° LiDAR) + /odom (Wheel Odometry)
-                     │
-                     ▼
-        slam_toolbox / AMCL Localization
-                     │
-                     ▼
-         /map (2D Occupancy Grid) + Pose
-                     │
-                     ▼
-            Nav2 Path Planner
-                     │
-                     ▼
-       /cmd_vel (Twist: linear.x, angular.z)
-                     │
-                     ▼
-     Differential Drive Kinematics -> New /scan & /odom
-```
 
 ## Robot Hardware Model (URDF / Xacro)
 
-The simulated robot is defined modularly in src/maze_robot/urdf/maze_robot.urdf.xacro with calculated box, cylinder, and sphere inertia tensors so it behaves accurately in physics simulations:
+Before testing the robot in a virtual maze, I built a 3D model of it in `src/maze_robot/urdf/maze_robot.urdf.xacro`. I included realistic weight and balance properties for each part so the robot drives, turns, and reacts to bumps just like a real physical rover would:
 
-Chassis (base_link / base_footprint): 0.30 m × 0.20 m × 0.08 m main body (1.0 kg) offset above ground clearance via base_footprint.
+- **Main Body (`base_link` / `base_footprint`):** A compact rectangular frame (`30 cm × 20 cm × 8 cm`, weighing `1 kg`) lifted off the floor to match the height of its wheels.
+- **Two Drive Wheels (`left_wheel_link`, `right_wheel_link`):** A pair of motorized side wheels (`10 cm` across) that spin independently—allowing the robot to drive straight, curve, or spin in place to make tight maze turns.
+- **Front Support Caster (`caster_link`):** A small, free-rolling ball wheel at the front that keeps the robot balanced so it doesn't tip forward while accelerating or stopping.
+- **360° LiDAR Sensor (`lidar_link`):** A spinning laser scanner mounted on top of the body (`8 cm` above the frame) so it has a clear, 360-degree view to spot maze walls in every direction.
 
-Differential Drive (left_wheel_link, right_wheel_link): Two continuous-joint drive wheels (0.05 m radius, 0.12 m lateral offset) generated via reusable Xacro macros.
+## How to Build & Launch
 
-Front Caster (caster_link): Low-friction spherical support wheel (0.03 m radius) mounted at the front of the chassis for stability.
+Prerequisites:
+```text
+Ubuntu Linux with ROS 2 (Humble or Jazzy)
+Required ROS 2 packages: xacro, robot_state_publisher, joint_state_publisher_gui, rviz2, ros_gz_sim, and ros_gz_bridge
+```
 
-LiDAR Mount (lidar_link): Top-mounted cylindrical LiDAR unit (0.035 m radius, 0.04 m height) positioned 0.08 m above base_link for unobstructed 360-degree wall detection.
+Build the Workspace:
+```text
+Bash
+# Clone into your ROS 2 workspace src directory
+cd ~/ros2_ws/src
+git clone [https://github.com/enrique-c1/Maze-Robot.git](https://github.com/enrique-c1/Maze-Robot.git) .
+
+# Build the maze_robot package with colcon
+cd ~/ros2_ws
+colcon build --packages-select maze_robot
+source install/setup.bash
+```
+
+## Development Roadmap & Reflections
+
+- [x] **Step 1 — Building the Digital Robot:** Set up the project workspace, designed the 3D robot model with realistic weight and wheel dimensions, and verified how its parts move together in RViz2.
+- [ ] **Step 2 — Virtual Maze & Laser Sensor:** Drop the robot into a virtual walled maze in Gazebo and turn on its simulated 360-degree laser scanner so it can "see" walls and track how far its wheels have rolled.
+- [ ] **Step 3 — Live Mapping & Maze Escape:** Connect the mapping and navigation tools (`slam_toolbox` and Nav2) so the robot can draw a floorplan of an unknown maze on the fly and steer itself to the exit.
+
+**What I Learned So Far:** Taking the time to give every part of the 3D model realistic weight, balance, and reusable dimensions upfront, instead of cutting corners with placeholder shapes—saves a ton of headache later when switching from a static preview to a full physics simulation where the robot actually has to drive and turn without tipping over.
