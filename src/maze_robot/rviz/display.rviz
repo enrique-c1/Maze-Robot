@@ -121,6 +121,8 @@ Visualization Manager:
           Value: true
         lidar_link:
           Value: true
+        odom:
+          Value: true
         right_wheel_link:
           Value: true
       Marker Scale: 1
@@ -139,6 +141,8 @@ Visualization Manager:
               {}
             right_wheel_link:
               {}
+        odom:
+          {}
       Update Interval: 0
       Value: true
   Enabled: true
@@ -223,5 +227,5 @@ Window Geometry:
   Views:
     collapsed: false
   Width: 1200
-  X: 2285
-  Y: 134
+  X: 2328
+  Y: 258
