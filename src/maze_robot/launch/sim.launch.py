@@ -1,9 +1,9 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command
+from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 
@@ -11,16 +11,22 @@ from launch_ros.parameter_descriptions import ParameterValue
 def generate_launch_description():
     pkg = get_package_share_directory('maze_robot')
     xacro_path = os.path.join(pkg, 'urdf', 'maze_robot.urdf.xacro')
-    world_path = os.path.join(pkg, 'worlds', 'empty_world.sdf')
     bridge_path = os.path.join(pkg, 'config', 'gz_bridge.yaml')
     rviz_path = os.path.join(pkg, 'rviz', 'display.rviz')
+
+    world_arg = DeclareLaunchArgument(
+        'world',
+        default_value='maze.sdf',
+        description='World file name inside the package worlds/ folder',
+    )
+    world_path = PathJoinSubstitution([pkg, 'worlds', LaunchConfiguration('world')])
 
     robot_description = ParameterValue(Command(['xacro ', xacro_path]), value_type=str)
 
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(get_package_share_directory('ros_gz_sim'), 'launch', 'gz_sim.launch.py')),
-        launch_arguments={'gz_args': f'-r -v2 {world_path}'}.items(),
+        launch_arguments={'gz_args': ['-r -v2 ', world_path]}.items(),
     )
 
     robot_state_publisher = Node(
@@ -32,7 +38,8 @@ def generate_launch_description():
     spawn = Node(
         package='ros_gz_sim',
         executable='create',
-        arguments=['-topic', 'robot_description', '-name', 'maze_robot', '-z', '0.05'],
+        arguments=['-topic', 'robot_description', '-name', 'maze_robot',
+                   '-x', '0.0', '-y', '0.0', '-z', '0.05'],
         output='screen',
     )
 
@@ -50,4 +57,4 @@ def generate_launch_description():
         parameters=[{'use_sim_time': True}],
     )
 
-    return LaunchDescription([gz_sim, robot_state_publisher, spawn, bridge, rviz])
+    return LaunchDescription([world_arg, gz_sim, robot_state_publisher, spawn, bridge, rviz])
