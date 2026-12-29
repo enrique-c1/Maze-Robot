@@ -2,6 +2,7 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
+from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
@@ -18,6 +19,11 @@ def generate_launch_description():
         'world',
         default_value='maze.sdf',
         description='World file name inside the package worlds/ folder',
+    )
+    rviz_arg = DeclareLaunchArgument(
+        'rviz',
+        default_value='true',
+        description='Start RViz with the sim',
     )
     world_path = PathJoinSubstitution([pkg, 'worlds', LaunchConfiguration('world')])
 
@@ -55,6 +61,7 @@ def generate_launch_description():
         executable='rviz2',
         arguments=['-d', rviz_path],
         parameters=[{'use_sim_time': True}],
+        condition=IfCondition(LaunchConfiguration('rviz')),
     )
 
-    return LaunchDescription([world_arg, gz_sim, robot_state_publisher, spawn, bridge, rviz])
+    return LaunchDescription([world_arg, rviz_arg, gz_sim, robot_state_publisher, spawn, bridge, rviz])
