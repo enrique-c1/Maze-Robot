@@ -1,0 +1,27 @@
+# Waypoints in the map frame, in meters (the start cell is 0, 0).
+# Each entry is [x, y] or [x, y, yaw_degrees]. Without a yaw, the robot faces the next waypoint.
+routes:
+  # The short way: along the top of the maze, then down the goal corridor
+  to_goal:
+    - [2.0, 0.0]
+    - [2.0, -2.0]
+    - [4.0, -2.0]
+    - [4.0, 0.0]
+    - [8.0, 0.0]
+    - [8.0, -5.7]
+
+  # Out via the top route to the goal, back up the dead end, home via the bottom route
+  patrol:
+    - [2.0, 0.0]
+    - [2.0, -2.0]
+    - [4.0, -2.0]
+    - [4.0, 0.0]
+    - [8.0, 0.0]
+    - [8.0, -5.7]
+    - [8.0, -2.0]
+    - [6.0, -2.0]
+    - [6.0, -6.0]
+    - [4.0, -6.0]
+    - [4.0, -4.0]
+    - [0.0, -4.0]
+    - [0.0, 0.0, 0.0]
