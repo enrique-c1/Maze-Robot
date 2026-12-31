@@ -1,8 +1,9 @@
 import os
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import IncludeLaunchDescription
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.launch_description_sources import PythonLaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 
 
@@ -10,7 +11,12 @@ def generate_launch_description():
     pkg = get_package_share_directory('maze_robot')
     nav2_bringup = get_package_share_directory('nav2_bringup')
 
-    map_yaml = os.path.join(pkg, 'maps', 'maze_map_ideal.yaml')
+    map_arg = DeclareLaunchArgument(
+        'map',
+        default_value='maze_map_ideal.yaml',
+        description='Map file name inside the package maps/ folder',
+    )
+    map_yaml = PathJoinSubstitution([pkg, 'maps', LaunchConfiguration('map')])
     params_file = os.path.join(pkg, 'config', 'nav2_params.yaml')
     rviz_config = os.path.join(nav2_bringup, 'rviz', 'nav2_default_view.rviz')
 
@@ -34,4 +40,4 @@ def generate_launch_description():
         output='screen',
     )
 
-    return LaunchDescription([nav2, rviz])
+    return LaunchDescription([map_arg, nav2, rviz])
